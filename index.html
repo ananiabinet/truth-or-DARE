@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>truth or DARE</title>
+    <style>
+        :root {
+            --primary: #6366f1;
+            --bg: #0f172a;
+            --card: #1e293b;
+            --text: #f8fafc;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 40px 20px;
+            margin: 0;
+        }
+
+        .container { max-width: 500px; width: 100%; text-align: center; }
+        h1 { font-weight: 800; letter-spacing: -1px; margin-bottom: 30px; }
+
+        .player-inputs {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+            background: var(--card);
+            padding: 20px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+            margin-bottom: 40px;
+        }
+
+        input {
+            background: #334155;
+            border: 1px solid #475569;
+            padding: 12px;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        /* Spinner Styling */
+        .wheel-outer {
+            position: relative;
+            width: 320px;
+            height: 320px;
+            margin: 0 auto 30px;
+        }
+
+        #wheel {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            border: 8px solid #334155;
+            position: relative;
+            overflow: hidden;
+            transition: transform 4s cubic-bezier(0.15, 0, 0.15, 1);
+            background: #334155; /* Default color before names added */
+        }
+
+        .wheel-label {
+            position: absolute;
+            width: 50%;
+            height: 2px;
+            top: 50%;
+            left: 50%;
+            transform-origin: left center;
+            text-align: right;
+            padding-right: 20px;
+            box-sizing: border-box;
+            font-weight: bold;
+            font-size: 14px;
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .arrow {
+            position: absolute;
+            top: -15px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 0; height: 0;
+            border-left: 15px solid transparent;
+            border-right: 15px solid transparent;
+            border-top: 30px solid var(--primary);
+            z-index: 10;
+        }
+
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 14px 28px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+        }
+
+        .choice-btns {
+            display: none;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .btn-truth { background: #10b981; }
+        .btn-dare { background: #f43f5e; }
+
+        #status { margin-top: 25px; min-height: 80px; }
+        .selected-player { font-size: 26px; font-weight: 700; color: #10b981; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>TRUTH OR DARE</h1>
+
+    <div class="player-inputs">
+        <input type="text" id="p1" placeholder="Name 1" oninput="updateWheel()">
+        <input type="text" id="p2" placeholder="Name 2" oninput="updateWheel()">
+        <input type="text" id="p3" placeholder="Name 3" oninput="updateWheel()">
+        <input type="text" id="p4" placeholder="Name 4" oninput="updateWheel()">
+        <input type="text" id="p5" placeholder="Name 5" oninput="updateWheel()">
+    </div>
+
+    <div class="wheel-outer">
+        <div class="arrow"></div>
+        <div id="wheel"></div>
+    </div>
+
+    <button class="btn" id="mainBtn" onclick="spinWheel()">SPIN FOR PLAYER</button>
+
+    <div id="status">
+        <div id="playerName" class="selected-player"></div>
+        <div class="choice-btns" id="choices">
+            <button class="btn btn-truth" onclick="alert('Player chose TRUTH!')">TRUTH</button>
+            <button class="btn btn-dare" onclick="alert('Player chose DARE!')">DARE</button>
+        </div>
+    </div>
+</div>
+
+<script>
+    let rotation = 0;
+    const colors = ["#6366f1", "#8b5cf6", "#ec4899", "#f43f5e", "#f59e0b"];
+
+    function updateWheel() {
+        const wheel = document.getElementById('wheel');
+        const players = [];
+        for(let i=1; i<=5; i++) {
+            let val = document.getElementById('p'+i).value;
+            if(val) players.push(val);
+        }
+
+        if(players.length === 0) {
+            wheel.style.background = "#334155";
+            wheel.innerHTML = "";
+            return;
+        }
+
+        // Create the background slices
+        let gradient = "conic-gradient(";
+        let percent = 100 / players.length;
+        players.forEach((p, i) => {
+            gradient += `${colors[i]} ${i * percent}% ${(i + 1) * percent}%${i === players.length - 1 ? '' : ','}`;
+        });
+        gradient += ")";
+        wheel.style.background = gradient;
+
+        // Create the name labels
+        wheel.innerHTML = "";
+        players.forEach((p, i) => {
+            const label = document.createElement('div');
+            label.className = 'wheel-label';
+            // Position the text in the middle of the slice
+            const rot = (i * percent) + (percent / 2);
+            label.style.transform = `rotate(${rot * 3.6}deg)`; 
+            label.innerText = p;
+            wheel.appendChild(label);
+        });
+    }
+
+    function spinWheel() {
+        const players = [];
+        for(let i=1; i<=5; i++) {
+            let val = document.getElementById('p'+i).value;
+            if(val) players.push(val);
+        }
+
+        if(players.length < 1) {
+            alert("Please enter names first!");
+            return;
+        }
+
+        document.getElementById('choices').style.display = "none";
+        document.getElementById('playerName').innerText = "Spinning...";
+
+        rotation += Math.floor(Math.random() * 360) + 1800;
+        document.getElementById('wheel').style.transform = `rotate(${rotation}deg)`;
+
+        setTimeout(() => {
+            // Logic to calculate which name is at the top (arrow is at 0 degrees)
+            const actualRot = (360 - (rotation % 360)) % 360;
+            const segmentSize = 360 / players.length;
+            const winnerIndex = Math.floor(actualRot / segmentSize);
+            
+            const winner = players[winnerIndex];
+            document.getElementById('playerName').innerText = winner.toUpperCase();
+            document.getElementById('choices').style.display = "flex";
+        }, 4000);
+    }
+</script>
+<FOOter>WHEN YOU GET PLAYER NAME JUST SEND SCREENSHOT ON THE CHAT GROOP</FOOter>
+</body>
+</html>
